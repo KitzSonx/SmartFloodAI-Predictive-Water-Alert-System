@@ -1,6 +1,8 @@
 # SmartFloodAI: LSTM-Based Flood Forecasting & Alert System
 
+SmartFlood AI combines river gauge data with an LSTM forecast to estimate water levels three hours ahead. A web dashboard shows observations and forecast trends, and a LINE chatbot delivers alerts.
 
+**My contribution.** I built the web dashboard, backend, and LINE chatbot, and integrated the LSTM model developed by a teammate. Our team won first place in the high school division of the 20th SCB Challenge.
 
 **SmartFloodAI** เป็นระบบคาดการณ์และแจ้งเตือนน้ำท่วมล่วงหน้า พัฒนาขึ้นเพื่อช่วยให้ชุมชนสามารถเตรียมพร้อมรับมือกับอุทกภัย โดยใช้โมเดล Deep Learning (LSTM) ในการวิเคราะห์ข้อมูลระดับน้ำจาก Web Service API ของรัฐบาล เพื่อคาดการณ์แนวโน้มระดับน้ำในอนาคต และแจ้งเตือนประชาชนผ่าน Line Chatbot โดยสามารถเข้าไปดูเว็บไซต์ได้ที่ https://ai-water.tesaban6.ac.th/
 
@@ -51,8 +53,8 @@
 
 1.  **Clone the repository:**
     ```bash
-    git clone [https://github.com/KitzSonx/SmartFloodAI.git](https://github.com/KitzSonx/SmartFloodAI.git)
-    cd SmartFloodAI
+    git clone https://github.com/KitzSonx/SmartFloodAI-Predictive-Water-Alert-System.git
+    cd SmartFloodAI-Predictive-Water-Alert-System
     ```
 
 ### 2. Backend Setup (Python - GCP)
