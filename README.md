@@ -8,6 +8,10 @@ SmartFlood AI combines river gauge data with an LSTM forecast to estimate water 
 
 ---
 
+## Usage example
+
+[Open the water-level forecast dashboard](https://ai-water.tesaban6.ac.th/). Compare recent gauge readings with the three-hour forecast curve to see how the system presents predicted changes in water level.
+
 ## 🏛️ System Architecture
 
 ระบบถูกออกแบบมาให้ทำงานแบบ Full-Stack โดยมีการแบ่งส่วนการทำงานที่ชัดเจนระหว่าง Cloud (GCP) และ On-Premise Server (AppServ) เพื่อความปลอดภัยของข้อมูล
