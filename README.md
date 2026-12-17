@@ -4,7 +4,7 @@ SmartFlood AI combines river gauge data with an LSTM forecast to estimate water 
 
 **My contribution.** I built the web dashboard, backend, and LINE chatbot, and integrated the LSTM model developed by a teammate. Our team won first place in the high school division of the 20th SCB Challenge.
 
-**SmartFloodAI** เป็นระบบคาดการณ์และแจ้งเตือนน้ำท่วมล่วงหน้า พัฒนาขึ้นเพื่อช่วยให้ชุมชนสามารถเตรียมพร้อมรับมือกับอุทกภัย โดยใช้โมเดล Deep Learning (LSTM) ในการวิเคราะห์ข้อมูลระดับน้ำจาก Web Service API ของรัฐบาล เพื่อคาดการณ์แนวโน้มระดับน้ำในอนาคต และแจ้งเตือนประชาชนผ่าน Line Chatbot โดยสามารถเข้าไปดูเว็บไซต์ได้ที่ https://ai-water.tesaban6.ac.th/
+The project was built to help communities prepare for flooding using public river-level observations, forecasts, and LINE alerts.
 
 ---
 
@@ -14,36 +14,36 @@ SmartFlood AI combines river gauge data with an LSTM forecast to estimate water 
 
 ## 🏛️ System Architecture
 
-ระบบถูกออกแบบมาให้ทำงานแบบ Full-Stack โดยมีการแบ่งส่วนการทำงานที่ชัดเจนระหว่าง Cloud (GCP) และ On-Premise Server (AppServ) เพื่อความปลอดภัยของข้อมูล
+The system separates Python ingestion and forecasting on Google Cloud from the PHP API and MySQL database deployed on an AppServ host.
 
 <p align="center">
     <img src="./images/Structure_AI_model.png" width="700" alt="SmartFloodAI Architecture Diagram">
 </p>
 
-1.  **Data Ingestion (GCP):** **Google Cloud Scheduler** สั่งรัน **Google Cloud Function** (Python) ทุก 15 นาที
-2.  **Data Processing (Python):** สคริปต์ Python ดึงข้อมูลจาก API รัฐบาล, ทำ Data Cleaning, และประมวลผลข้อมูล
-3.  **Secure API Call:** Python **ส่ง (POST)** ข้อมูลที่ประมวลผลแล้วไปยัง **PHP API Endpoint** ที่รันอยู่บนเซิร์ฟเวอร์ AppServ (เชื่อมต่อผ่าน **Secure HTTP Tunnel** เพื่อไม่ให้ Public Port)
-4.  **Database Storage (PHP/AppServ):** **PHP API** ทำหน้าที่เป็น Backend ตรวจสอบข้อมูล (Validate) และบันทึกข้อมูลลงในฐานข้อมูล **MySQL**
-5.  **Predictive Modeling (GCP):** สคริปต์ Python อีกตัว (รันตามรอบเวลา) ดึงข้อมูลจากฐานข้อมูล (ผ่าน PHP API) มาประมวลผลผ่านโมเดล **LSTM** เพื่อคาดการณ์ระดับน้ำล่วงหน้า 3 ชั่วโมง
-6.  **Prediction Storage:** ผลการคาดการณ์จะถูกส่งกลับไปบันทึกยัง **MySQL** (ผ่าน PHP API เดิม)
-7.  **Web Dashboard (React):** Frontend ของ React ดึงข้อมูลสถิติและผลการคาดการณ์จาก **PHP API** (อีก Endpoint หนึ่ง) เพื่อนำมาแสดงผลเป็นกราฟ
-8.  **Alert System:** ระบบ (อาจจะเป็น Python หรือ PHP) ตรวจสอบผลการคาดการณ์ในฐานข้อมูล หากถึงเกณฑ์ที่กำหนด จะส่งการแจ้งเตือนผ่าน **Line Messaging API**
+1. **Data ingestion (GCP):** Google Cloud Scheduler triggers the Python Cloud Function every 15 minutes.
+2. **Processing (Python):** Fetch and clean river observations from government APIs.
+3. **API request:** Send the processed observations to the PHP endpoint over an HTTP tunnel.
+4. **Storage (AppServ):** The PHP endpoint validates incoming data and stores it in MySQL.
+5. **Forecasting (GCP):** A scheduled Python job reads observations through the API and runs the LSTM model for a three-hour forecast.
+6. **Forecast storage:** Send the forecast values back through the PHP API for storage in MySQL.
+7. **Dashboard (React):** Read observations and forecasts through the PHP API and display them as charts.
+8. **Alerts:** Compare forecasts with configured thresholds and send notifications through the LINE Messaging API.
 
 ---
 
 ## ✨ Key Features
 
-* **LSTM-Based Forecasting:** คาดการณ์ระดับน้ำล่วงหน้าด้วยโมเดล Time-Series ที่มีความแม่นยำ
-* **Real-Time Dashboard:** Web UI (React + Tailwind) แสดงผลข้อมูลระดับน้ำปัจจุบันและกราฟคาดการณ์
-* **Secure Hybrid Architecture:** แยกส่วน ML (บน Cloud) และ Database (On-premise) ออกจากกันอย่างชัดเจน
-* **Secure Connection:** เชื่อมต่อกับฐานข้อมูล on-premise (เช่น ของโรงเรียน) อย่างปลอดภัยผ่าน **HTTP Tunneling** และ **Reverse Proxy** โดยไม่ต้องเปิด Public Port
-* **Automated Workflow:** ใช้ Google Cloud Scheduler ในการรันระบบทั้งหมด
+* **LSTM forecasting:** Forecasts river water levels three hours ahead.
+* **Dashboard:** React and Tailwind display current measurements and forecast trends.
+* **Hybrid deployment:** Cloud services run the model while the on-premises host stores the data.
+* **Service connectivity:** An HTTP tunnel and reverse proxy connect the services without opening the AppServ port directly.
+* **Scheduling:** Google Cloud Scheduler runs the recurring jobs.
 
 ---
 
 ## 🛠️ Technology Stack
 
-* **Backend (AI/ML - GCP):** **Python**, **TensorFlow/Keras** (สำหรับ LSTM Model), **Pandas** (สำหรับจัดการข้อมูล), **Scikit-Learn** (สำหรับ Data Preprocessing)
+* **AI and data processing (GCP):** Python, TensorFlow/Keras, pandas, and scikit-learn.
 * **Backend (API/Database - AppServ):** **PHP**, **MySQL**, AppServ
 * **Frontend:** **React**, Tailwind CSS
 * **DevOps & Services:** Google Cloud Scheduler, Google Cloud Functions, Line Messaging API, Secure HTTP Tunneling
@@ -53,7 +53,7 @@ SmartFlood AI combines river gauge data with an LSTM forecast to estimate water 
 
 ## ⚙️ Setup & Installation
 
-โปรเจคนี้แบ่งเป็น 3 ส่วนหลัก: Python Backend (GCP), PHP API (AppServ), และ React Frontend
+The project has three parts: the Python ingestion and prediction jobs, the PHP/MySQL API, and the React dashboard.
 
 1.  **Clone the repository:**
     ```bash
@@ -63,34 +63,34 @@ SmartFlood AI combines river gauge data with an LSTM forecast to estimate water 
 
 ### 2. Backend Setup (Python - GCP)
 
-ส่วนนี้คือสคริปต์ที่รันบน Google Cloud Functions
+The following directory contains the ingestion code for Google Cloud Functions.
 
 ```bash
 cd backend/01_data_ingestion_gcp
 pip install -r requirements.txt
 ```
-* **Environment Variables:** สร้างไฟล์ `.env` (สำหรับรัน local) หรือตั้งค่า Environment Variables บน GCP โดยอ้างอิงจาก `backend/.env.example`:
+* **Environment variables:** Configure the values in your local environment or in the deployed cloud function:
     ```ini
-    # .env.example (สำหรับ Python)
+    # Example Python environment
 
-    # Endpoint ของ PHP API บน AppServ (ผ่าน Tunnel)
-    PHP_ENDPOINT_URL=https://your-secure-tunnel-address/api_insert_data.php
+    # PHP API endpoint served by AppServ
+    PHP_ENDPOINT_URL=https://your-secure-tunnel-address/insert_water_data.php
 
-    # API Key สำหรับยืนยันตัวตนกับ PHP API (เพื่อความปลอดภัย)
+    # API key shared by the Python client and PHP endpoint
     PHP_API_KEY=YOUR_SECRET_KEY_FOR_PHP
 
-    # (ถ้ามี) คีย์สำหรับ Line Bot
+    # Optional LINE bot token
     LINE_CHANNEL_ACCESS_TOKEN=yyy
     ```
 
 ### 3. Backend Setup (PHP - AppServ)
 
-ส่วนนี้คือ API ที่รันบน AppServ เพื่อเชื่อมต่อกับ MySQL
+The PHP API connects to MySQL on the AppServ host.
 
-1.  อัปโหลดไฟล์ใน `backend_php_api/` ไปยังเซิร์ฟเวอร์ AppServ ของคุณ
-2.  **Database Setup:** Import `database/schema.sql` ไปยัง MySQL Server (เช่น ผ่าน phpMyAdmin)
-3.  **Connection Config:** สร้างไฟล์ `config.php` (จาก `config.example.php`) เพื่อใส่ข้อมูลการเชื่อมต่อฐานข้อมูลจริง
-    *ไฟล์ `config.example.php`:*
+1. Deploy the files in `backend/backend_php_api/` to your AppServ host.
+2. **Database:** Import `backend/database/schema.sql` into MySQL.
+3. **Configuration:** Create `config.php` from `config.example.php` and set the connection details.
+    *Example PHP configuration:*
     ```php
     <?php
     // config.example.php
@@ -99,14 +99,13 @@ pip install -r requirements.txt
     define('MYSQL_PASSWORD', 'YOUR_SECRET_PASSWORD_HERE');
     define('MYSQL_DB', 'flood_db');
     
-    // API Key ที่ต้องตรงกับฝั่ง Python
+    // Use the same API key as the Python service.
     define('EXPECTED_API_KEY', 'YOUR_SECRET_KEY_FOR_PHP');
     
     $conn = mysqli_connect(MYSQL_HOST, MYSQL_USER, MYSQL_PASSWORD, MYSQL_DB);
     ?>
     ```
-    *(**หมายเหตุ:** ไฟล์ `config.php` จริง ควรถูกเพิ่มใน `.gitignore`)*
-
+    *Keep the configured `config.php` outside version control.*
 
 ### 4. Frontend Setup (React)
 
@@ -115,15 +114,15 @@ cd frontend
 npm install
 npm start
 ```
-* (อย่าลืมแก้ไข URL ของ API ในโค้ด React ให้ชี้ไปยัง `api_get_react.php` บนเซิร์ฟเวอร์ AppServ ของคุณ)
+* Configure the dashboard's API URL to point to `get_chart_data.php` on your AppServ host.
 
 ---
 
 ## 🚀 Future Improvements
 
-* [ ] เพิ่มแหล่งข้อมูล (เช่น สภาพอากาศ, ปริมาณน้ำฝน) เพื่อเพิ่มความแม่นยำ
-* [ ] พัฒนา LLM Chatbot ให้สามารถตอบคำถามเกี่ยวกับสถานการณ์น้ำได้
-* [ ] ปรับปรุงโมเดล LSTM ให้ซับซ้อนยิ่งขึ้น (เช่น Stacked LSTM, Bi-LSTM)
+* [ ] Evaluate additional inputs such as weather and precipitation.
+* [ ] Explore a conversational interface for questions about water conditions.
+* [ ] Evaluate alternative forecast models, including stacked and bidirectional LSTMs.
 
 ---
 
